@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AeroBalão — Sistema de Gestão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--primary:#00355f;--primary2:#0f4c81;--secondary:#2d4add;--bg:#f7f9fb;--line:#e0e3e5;--text:#191c1e;--muted:#60666e}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.sidebar{width:280px;background:var(--primary);position:fixed;left:0;top:0;height:100vh;color:#fff;z-index:30}
+.main{margin-left:280px;min-height:100vh}
+.topbar{height:64px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.navbtn{display:flex;align-items:center;gap:14px;width:100%;padding:12px 20px;color:#dce8f3;border:0;background:transparent;text-align:left;cursor:pointer}
+.navbtn:hover,.navbtn.active{background:#4b65f7;color:#fff}.navbtn.active{border-left:4px solid #bac3ff;padding-left:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.field{width:100%;padding:10px 12px;border:1px solid #c2c7d1;border-radius:8px;background:#fff;outline:none}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,53,95,.1)}
+.btn{border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--primary2);color:#fff}.btn-primary:hover{filter:brightness(1.1)}
+.btn-light{background:#eef1f4;color:var(--text)}.btn-danger{background:#fff0f0;color:#a71919}
+.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;min-width:900px}.data-table th{background:#f2f4f6;color:#59616a;font-size:12px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:14px}.data-table td{padding:13px 14px;border-top:1px solid var(--line);font-size:14px}.data-table tr:hover td{background:#fafbfd}
+.badge{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700}.safe{background:#eaf6ec;color:#2e7d32}.warn{background:#fff1e6;color:#c75d00}.danger{background:#fdeaea;color:#b51f1f}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,40,.45);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}.modal-bg.open{display:flex}.modal{width:min(760px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:14px}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#f7f9fb,#e9f0f7)}
+.hidden{display:none!important}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobile-menu{display:flex!important}}
+</style>
+</head>
+<body>
+
+<section id="loginScreen" class="login">
+  <div class="card w-full max-w-md p-8 relative">
+    <div style="height:4px;background:var(--primary);position:absolute;left:0;right:0;top:0;border-radius:12px 12px 0 0"></div>
+    <div class="text-center mb-8">
+      <div class="mx-auto mb-4 w-16 h-16 rounded-full flex items-center justify-center text-white" style="background:var(--primary2)">
+        <span class="material-symbols-outlined" style="font-size:36px">flight_takeoff</span>
+      </div>
+      <h1 class="text-3xl font-bold">AeroBalão</h1>
+      <p class="text-gray-500 mt-2">Município de Boituva</p>
+    </div>
+    <form id="loginForm" class="space-y-4">
+      <div><label class="text-xs font-bold uppercase text-gray-500">Email</label><input id="loginEmail" class="field mt-1" type="email" required placeholder="operador@aerobalao.local"></div>
+      <div><label class="text-xs font-bold uppercase text-gray-500">Senha Segura</label><input id="loginPass" class="field mt-1" type="password" required placeholder="••••••••"></div>
+      <button class="btn btn-primary w-full justify-center" type="submit"><span class="material-symbols-outlined">login</span>Entrar</button>
+      <p id="loginMsg" class="text-sm text-center text-red-600"></p>
+    </form>
+    <div class="mt-7 pt-4 border-t text-center text-xs text-gray-500">🔒 Conexão Segura · Ambiente local</div>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+<aside id="sidebar" class="sidebar">
+  <div class="p-6">
+    <h1 class="text-2xl font-bold">AeroBalão</h1><p class="text-sm opacity-70 mt-1">Município de Boituva</p>
+  </div>
+  <nav>
+    <button class="navbtn active" data-page="dashboard"><span class="material-symbols-outlined">dashboard</span>Dashboard</button>
+    <button class="navbtn" data-page="empresas"><span class="material-symbols-outlined">business</span>Empresas</button>
+    <button class="navbtn" data-page="pilotos"><span class="material-symbols-outlined">person</span>Pilotos</button>
+    <button class="navbtn" data-page="baloes"><span class="material-symbols-outlined">airplanemode_active</span>Balões</button>
+    <button class="navbtn" data-page="passageiros"><span class="material-symbols-outlined">group</span>Passageiros</button>
+    <button class="navbtn" data-page="fiscalizacao"><span class="material-symbols-outlined">fact_check</span>Fiscalização</button>
+    <button class="navbtn" data-page="voos"><span class="material-symbols-outlined">flight_takeoff</span>Cadastros de Voos</button>
+  </nav>
+  <button id="logout" class="navbtn mt-auto"><span class="material-symbols-outlined">logout</span>Sair</button>
+</aside>
+
+<main class="main">
+<header class="topbar flex items-center justify-between px-6">
+  <div class="flex items-center gap-3">
+    <button id="mobileMenu" class="mobile-menu hidden btn btn-light p-2"><span class="material-symbols-outlined">menu</span></button>
+    <div class="relative"><span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-400">search</span><input id="globalSearch" class="field pl-10 w-72" placeholder="Buscar no sistema..."></div>
+  </div>
+  <div class="flex items-center gap-4 text-gray-500"><span class="material-symbols-outlined">notifications</span><span class="material-symbols-outlined">settings</span><div class="w-8 h-8 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-bold">US</div></div>
+</header>
+
+<div id="content" class="p-6 md:p-8"></div>
+</main>
+</div>
+
+<div id="modalBg" class="modal-bg">
+  <div class="modal">
+    <div class="flex items-center justify-between p-5 border-b">
+      <h3 id="modalTitle" class="text-xl font-bold"></h3>
+      <button id="closeModal" class="btn btn-light p-2"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="recordForm" class="p-5">
+      <div id="formFields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="flex justify-end gap-2 mt-6 pt-4 border-t">
+        <button type="button" id="cancelModal" class="btn btn-light">Cancelar</button>
+        <button type="submit" class="btn btn-primary"><span class="material-symbols-outlined">save</span>Salvar cadastro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const configs={
+ empresas:{
+  title:"Empresas", desc:"Gerenciamento de operadoras e frotas de monitoramento.", icon:"business",
+  fields:[
+   ["id","Código","text","EMP-"],["cnpj","CNPJ","text"],["nome","Nome da Empresa","text"],["inscricao","Inscrição municipal","text"],
+   ["situacao","Situação","select",["Regular","Irregular"]],["telefone","Telefone","tel"],["email","E-mail","email"],
+   ["alvara","Validade Alvará","date"],["seguro","Validade Seguro","date"],["frota","Tamanho da Frota","number"]
+  ], cols:["id","nome","cnpj","inscricao","situacao","telefone","alvara","seguro"]
+ },
+ pilotos:{
+  title:"Cadastros de Pilotos", desc:"Gerenciamento de pilotos e documentação.", icon:"person",
+  fields:[
+   ["id","ID do Piloto","text","PLT-"],["nome","Nome","text"],["canac","CANAC","text"],["tipo","Tipo de Licença","select",["CPL - Comercial","ATPL - Transporte Aéreo","PPL - Privado"]],
+   ["validadeCanac","Validade CANAC","date"],["horas","Horas de voo","number"],["situacao","Situação","select",["Ativo","Em licença","Suspenso"]],
+   ["cma","CMA","select",["Válido","Vencido"]],["validadeCma","Validade CMA","date"],["telefone","Telefone","tel"],["empresa","Empresa","text"]
+  ], cols:["id","nome","canac","validadeCanac","situacao","cma","validadeCma","telefone","empresa"]
+ },
+ baloes:{
+  title:"Inventário de Balões", desc:"Cadastro, documentação e situação operacional dos balões.", icon:"airplanemode_active",
+  fields:[
+   ["prefixo","Prefixo","text","BLN-"],["modelo","Modelo","text"],["fabricante","Fabricante","text"],["capacidade","Capacidade","text"],
+   ["empresa","Empresa","text"],["inspecao","Validade Inspeção","date"],["seguro","Validade Seguro","date"],["situacao","Situação","select",["Ativo","Atenção","Aterrado"]]
+  ], cols:["prefixo","modelo","fabricante","capacidade","empresa","inspecao","seguro","situacao"]
+ },
+ passageiros:{
+  title:"Passageiros", desc:"Cadastro e controle de passageiros vinculados aos voos.", icon:"group",
+  fields:[
+   ["nome","Passageiro","text"],["cpf","CPF","text"],["telefone","Telefone","tel"],["idade","Idade","number"],
+   ["responsavel","Responsável","text"],["protocolo","Protocolo","text"],["voo","Voo","text"]
+  ], cols:["nome","cpf","telefone","idade","responsavel","protocolo","voo"]
+ },
+ fiscalizacao:{
+  title:"Fiscalização", desc:"Gestão e acompanhamento de protocolos de inspeção.", icon:"fact_check",
+  fields:[
+   ["protocolo","Protocolo","text","FSC-"],["fiscal","Fiscal","text"],["data","Data","date"],["decolagem","Decolagem","time"],
+   ["pouso","Pouso","time"],["status","Status","select",["Em análise","Regular","Irregular","Concluído"]],["auto","Auto Infração","text"],
+   ["observacoes","Observações","textarea"]
+  ], cols:["protocolo","fiscal","data","decolagem","pouso","status","auto"]
+ },
+ voos:{
+  title:"Cadastros de Voos", desc:"Área preparada para os cadastros de voos. Não havia uma página de origem de voos entre os arquivos enviados.", icon:"flight_takeoff",
+  fields:[
+   ["codigo","Código do Voo","text","AM-"],["data","Data","date"],["empresa","Empresa","text"],["piloto","Piloto","text"],
+   ["balao","Balão","text"],["decolagem","Horário de Decolagem","time"],["pouso","Horário de Pouso","time"],["status","Status","select",["Programado","Realizado","Cancelado"]]
+  ], cols:["codigo","data","empresa","piloto","balao","decolagem","pouso","status"]
+ }
+};
+
+const seeds={
+ empresas:[
+  {id:"EMP-1042",nome:"AeroBalloons Global",cnpj:"00.000.000/0001-00",inscricao:"24 aeronaves",situacao:"Regular",telefone:"(15) 0000-0000",alvara:"2026-12-31",seguro:"2026-12-31",frota:24},
+  {id:"EMP-2105",nome:"Valley View Aviation",cnpj:"00.000.000/0002-00",inscricao:"3 aeronaves",situacao:"Regular",telefone:"contact@valleyview.net",alvara:"2026-10-10",seguro:"2026-10-10",frota:3},
+  {id:"EMP-0432",nome:"Horizon Freight Services",cnpj:"00.000.000/0003-00",inscricao:"42 aeronaves",situacao:"Irregular",telefone:"admin@horizonfreight.com",alvara:"2025-01-10",seguro:"2025-01-10",frota:42}
+ ],
+ pilotos:[
+  {id:"PLT-8472",nome:"Sarah Jenkins",canac:"ATPL - Multi-Engine",validadeCanac:"2025-11-14",horas:12450,situacao:"Ativo",cma:"Válido",validadeCma:"2026-06-30",telefone:"(15) 90000-0000",empresa:"AeroBalloons Global"},
+  {id:"PLT-9103",nome:"David Chen",canac:"CPL - Comercial",validadeCanac:"2026-02-20",horas:6800,situacao:"Ativo",cma:"Válido",validadeCma:"2026-09-20",telefone:"(15) 91111-1111",empresa:"Valley View Aviation"}
+ ],
+ baloes:[
+  {prefixo:"BLN-7492",modelo:"Cameron Z-120",fabricante:"Cameron",capacidade:"4 Pax + Piloto",empresa:"AeroBalloons Global",inspecao:"2026-10-12",seguro:"2026-12-10",situacao:"Ativo"},
+  {prefixo:"BLN-8105",modelo:"Ultramagic M-160",fabricante:"Ultramagic",capacidade:"6 Pax + Piloto",empresa:"Valley View Aviation",inspecao:"2026-09-05",seguro:"2026-09-05",situacao:"Atenção"}
+ ],
+ passageiros:[
+  {nome:"Elena Silva",cpf:"PPT-9948210A",telefone:"(15) 98888-8888",idade:32,responsavel:"",protocolo:"PAX-001",voo:"AM-102"},
+  {nome:"Carlos Mendes",cpf:"PPT-1134522B",telefone:"(15) 97777-7777",idade:41,responsavel:"",protocolo:"PAX-002",voo:"AM-405"}
+ ],
+ fiscalizacao:[
+  {protocolo:"FSC-2023-0891",fiscal:"Fiscal Municipal",data:"2026-08-15",decolagem:"08:30",pouso:"10:05",status:"Regular",auto:"",observacoes:""},
+ ]
+};
+for(const k in configs){
+ const key="aerobalao_"+k;
+ if(!localStorage.getItem(key)) localStorage.setItem(key,JSON.stringify(seeds[k]||[]));
+}
+
+let currentPage="dashboard", editingIndex=null;
+
+function getData(k){return JSON.parse(localStorage.getItem("aerobalao_"+k)||"[]")}
+function setData(k,d){localStorage.setItem("aerobalao_"+k,JSON.stringify(d))}
+function esc(v){return String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+function fmt(v){if(!v)return "—"; if(/^\d{4}-\d{2}-\d{2}$/.test(v)){const [y,m,d]=v.split("-");return `${d}/${m}/${y}`} return esc(v)}
+function badge(v){let cls=["Ativo","Regular","Válido","Realizado","Concluído"].includes(v)?"safe":["Atenção","Em análise","Programado"].includes(v)?"warn":["Irregular","Aterrado","Suspenso","Vencido","Cancelado"].includes(v)?"danger":"";return `<span class="badge ${cls}">${esc(v)}</span>`}
+
+function dashboard(){
+ const counts=Object.fromEntries(Object.keys(configs).map(k=>[k,getData(k).length]));
+ return `<div class="max-w-7xl mx-auto">
+  <div class="mb-7"><h2 class="text-3xl font-semibold">Dashboard</h2><p class="text-gray-500 mt-1">Visão geral do sistema AeroBalão.</p></div>
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
+   ${[
+    ["empresas","business","Empresas"],["pilotos","person","Pilotos"],["baloes","airplanemode_active","Balões"],["passageiros","group","Passageiros"],["fiscalizacao","fact_check","Fiscalizações"]
+   ].map(([k,i,t])=>`<button onclick="go('${k}')" class="card p-5 text-left hover:border-blue-400 transition"><span class="material-symbols-outlined text-blue-900">${i}</span><div class="text-3xl font-bold mt-3">${counts[k]}</div><div class="text-sm text-gray-500">${t}</div></button>`).join("")}
+  </div>
+  <div class="card p-6 mt-6"><h3 class="text-xl font-semibold">Cadastros integrados</h3><p class="text-gray-500 mt-2">As páginas enviadas foram reunidas em uma única aplicação. Os registros criados pelos formulários ficam salvos no navegador usando localStorage.</p></div>
+ </div>`
+}
+
+function page(k){
+ const c=configs[k], data=getData(k);
+ const search=document.getElementById("globalSearch").value.toLowerCase();
+ const filtered=data.filter(r=>JSON.stringify(r).toLowerCase().includes(search));
+ return `<div class="max-w-[1440px] mx-auto">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+   <div><h2 class="text-3xl font-semibold">${c.title}</h2><p class="text-gray-500 mt-1">${c.desc}</p></div>
+   <button class="btn btn-primary" onclick="openForm('${k}')"><span class="material-symbols-outlined">add</span>Novo Registro</button>
+  </div>
+  <div class="card overflow-hidden">
+   <div class="p-5 border-b flex justify-between items-center"><div class="font-semibold">Registros (${filtered.length})</div><button class="btn btn-light" onclick="exportCSV('${k}')"><span class="material-symbols-outlined">download</span>Exportar CSV</button></div>
+   <div class="table-wrap"><table class="data-table"><thead><tr>${c.cols.map(x=>`<th>${esc(labelFor(c,x))}</th>`).join("")}<th>Ações</th></tr></thead>
+   <tbody>${filtered.map((r,i)=>`<tr>${c.cols.map(x=>`<td>${x==="situacao"||x==="status"||x==="cma"?badge(r[x]):fmt(r[x])}</td>`).join("")}<td><div class="flex gap-1"><button class="btn btn-light p-2" title="Editar" onclick="openForm('${k}',${data.indexOf(r)})"><span class="material-symbols-outlined">edit</span></button><button class="btn btn-danger p-2" title="Excluir" onclick="removeRecord('${k}',${data.indexOf(r)})"><span class="material-symbols-outlined">delete</span></button></div></td></tr>`).join("")||`<tr><td colspan="${c.cols.length+1}" class="text-center py-12 text-gray-500">Nenhum registro encontrado.</td></tr>`}</tbody></table></div>
+  </div>
+ </div>`
+}
+function labelFor(c,x){const f=c.fields.find(a=>a[0]===x);return f?f[1]:x}
+
+function render(){document.querySelectorAll(".navbtn[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===currentPage));document.getElementById("content").innerHTML=currentPage==="dashboard"?dashboard():page(currentPage)}
+function go(k){currentPage=k;document.getElementById("globalSearch").value="";render();document.getElementById("sidebar").classList.remove("open")}
+window.go=go;
+
+function openForm(k,index=null){
+ const c=configs[k]; editingIndex=index;
+ document.getElementById("modalTitle").textContent=(index===null?"Novo ":"Editar ")+c.title.replace("Cadastros de ","");
+ const old=index===null?{}:getData(k)[index];
+ document.getElementById("formFields").innerHTML=c.fields.map(([id,label,type,extra])=>{
+   let value=old[id]??"";
+   if(type==="textarea")return `<div class="md:col-span-2"><label class="text-sm font-semibold">${esc(label)}</label><textarea class="field mt-1" name="${id}" rows="4">${esc(value)}</textarea></div>`;
+   if(type==="select")return `<div><label class="text-sm font-semibold">${esc(label)}</label><select class="field mt-1" name="${id}" required><option value="">Selecione...</option>${extra.map(o=>`<option ${String(value)===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+   return `<div><label class="text-sm font-semibold">${esc(label)}</label><input class="field mt-1" name="${id}" type="${type}" value="${esc(value)}" ${id==="id"||id==="prefixo"||id==="protocolo"||id==="nome"||id==="codigo"?"required":""}></div>`
+ }).join("");
+ document.getElementById("modalBg").classList.add("open");
+}
+window.openForm=openForm;
+function closeModal(){document.getElementById("modalBg").classList.remove("open");editingIndex=null}
+document.getElementById("closeModal").onclick=closeModal;document.getElementById("cancelModal").onclick=closeModal;
+
+document.getElementById("recordForm").onsubmit=e=>{
+ e.preventDefault();const k=currentPage,c=configs[k],fd=new FormData(e.target),obj={};c.fields.forEach(f=>obj[f[0]]=fd.get(f[0])||"");
+ const d=getData(k); if(editingIndex===null)d.push(obj);else d[editingIndex]=obj;setData(k,d);closeModal();render();
+};
+
+function removeRecord(k,i){if(confirm("Deseja realmente excluir este registro?")){const d=getData(k);d.splice(i,1);setData(k,d);render()}}
+window.removeRecord=removeRecord;
+
+function exportCSV(k){
+ const d=getData(k),c=configs[k]; if(!d.length){alert("Não há registros para exportar.");return}
+ const rows=[c.cols.map(x=>labelFor(c,x)),...d.map(r=>c.cols.map(x=>String(r[x]??"").replaceAll('"','""')))];
+ const csv=rows.map(r=>r.map(v=>`"${v}"`).join(";")).join("\\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download=k+".csv";a.click();URL.revokeObjectURL(a.href);
+}
+window.exportCSV=exportCSV;
+
+document.querySelectorAll(".navbtn[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+document.getElementById("globalSearch").addEventListener("input",render);
+document.getElementById("mobileMenu").onclick=()=>document.getElementById("sidebar").classList.toggle("open");
+document.getElementById("logout").onclick=()=>{document.getElementById("app").classList.add("hidden");document.getElementById("loginScreen").classList.remove("hidden");localStorage.removeItem("aerobalao_logged")};
+
+document.getElementById("loginForm").onsubmit=e=>{
+ e.preventDefault();
+ const email=document.getElementById("loginEmail").value.trim(),pass=document.getElementById("loginPass").value;
+ if(email && pass.length>=4){localStorage.setItem("aerobalao_logged","1");document.getElementById("loginScreen").classList.add("hidden");document.getElementById("app").classList.remove("hidden");render()}
+ else document.getElementById("loginMsg").textContent="Informe um e-mail válido e uma senha com pelo menos 4 caracteres.";
+};
+if(localStorage.getItem("aerobalao_logged")){document.getElementById("loginScreen").classList.add("hidden");document.getElementById("app").classList.remove("hidden");render()}
+</script>
+</body>
+</html>
